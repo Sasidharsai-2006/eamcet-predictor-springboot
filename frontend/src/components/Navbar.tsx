@@ -4,7 +4,7 @@ import { useApp } from '../context/AppContext';
 import { Sun, Moon, Menu, X, Sparkles, BarChart3, Bookmark, GitCompare, Home, School } from 'lucide-react';
 
 const Navbar: React.FC = () => {
-  const { darkMode, toggleDarkMode, favorites, compareList } = useApp();
+  const { darkMode, toggleDarkMode, favorites, compareList, user, logout } = useApp();
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
 
@@ -66,6 +66,36 @@ const Navbar: React.FC = () => {
               );
             })}
 
+            {/* User Auth Buttons */}
+            {user ? (
+              <div className="flex items-center space-x-2 border-l border-slate-200/50 dark:border-slate-800/50 pl-3">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Hi, <strong className="text-slate-700 dark:text-slate-200">{user.fullName.split(' ')[0]}</strong>
+                </span>
+                <button
+                  onClick={logout}
+                  className="text-xs px-3 py-1.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700/80 text-slate-750 dark:text-slate-300 font-bold rounded-lg transition-colors"
+                >
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center space-x-2 border-l border-slate-200/50 dark:border-slate-800/50 pl-3">
+                <Link
+                  to="/login"
+                  className="text-xs px-3 py-1.5 text-slate-700 dark:text-slate-300 font-bold hover:underline"
+                >
+                  Login
+                </Link>
+                <Link
+                  to="/register"
+                  className="text-xs px-3 py-1.5 bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-lg shadow-sm transition-colors"
+                >
+                  Sign Up
+                </Link>
+              </div>
+            )}
+
             {/* Dark Mode Toggle */}
             <button
               onClick={toggleDarkMode}
@@ -125,6 +155,41 @@ const Navbar: React.FC = () => {
                 </Link>
               );
             })}
+
+            {/* Mobile Auth Options */}
+            {user ? (
+              <div className="border-t border-slate-200/50 dark:border-slate-800/50 pt-4 mt-2 px-4 flex items-center justify-between">
+                <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+                  Hi, <strong>{user.fullName.split(' ')[0]}</strong>
+                </span>
+                <button
+                  onClick={() => {
+                    logout();
+                    setIsOpen(false);
+                  }}
+                  className="px-4 py-2 bg-slate-100 dark:bg-slate-800 text-slate-750 dark:text-slate-300 font-bold rounded-xl text-sm"
+                >
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <div className="border-t border-slate-200/50 dark:border-slate-800/50 pt-4 mt-2 px-2 grid grid-cols-2 gap-2">
+                <Link
+                  to="/login"
+                  onClick={() => setIsOpen(false)}
+                  className="px-4 py-2.5 text-center text-slate-750 dark:text-slate-300 font-bold hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl text-sm border border-slate-200/50 dark:border-slate-800"
+                >
+                  Login
+                </Link>
+                <Link
+                  to="/register"
+                  onClick={() => setIsOpen(false)}
+                  className="px-4 py-2.5 text-center bg-brand-500 hover:bg-brand-600 text-white font-bold rounded-xl text-sm"
+                >
+                  Sign Up
+                </Link>
+              </div>
+            )}
           </div>
         </div>
       )}

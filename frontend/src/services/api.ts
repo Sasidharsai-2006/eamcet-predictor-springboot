@@ -73,6 +73,25 @@ export interface StatsResponse {
   branchDistribution: Record<string, number>;
 }
 
+export interface SignupRequest {
+  username: string;
+  password?: string;
+  email: string;
+  fullName: string;
+}
+
+export interface SigninRequest {
+  username: string;
+  password?: string;
+}
+
+export interface AuthResponse {
+  username: string;
+  email: string;
+  fullName: string;
+  token: string;
+}
+
 export const getPredictions = (request: PredictionRequest) =>
   api.post<PredictionResponse[]>('/predict', request);
 
@@ -95,5 +114,11 @@ export const getDistricts = () => api.get<string[]>('/districts');
 export const getBranches = () => api.get<string[]>('/branches');
 
 export const getStats = () => api.get<StatsResponse>('/stats');
+
+export const signup = (request: SignupRequest) =>
+  api.post<AuthResponse>('/auth/signup', request);
+
+export const signin = (request: SigninRequest) =>
+  api.post<AuthResponse>('/auth/signin', request);
 
 export default api;

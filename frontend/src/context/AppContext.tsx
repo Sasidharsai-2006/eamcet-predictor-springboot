@@ -4,12 +4,17 @@ import type {
   PredictionResponse,
   CollegeDTO,
   StatsResponse,
+  SignupRequest,
+  SigninRequest,
+  AuthResponse,
 } from '../services/api';
 import {
   getPredictions,
   getDistricts,
   getBranches,
   getStats,
+  signup,
+  signin,
 } from '../services/api';
 
 interface AppContextType {
@@ -33,6 +38,10 @@ interface AppContextType {
   error: string | null;
   stats: StatsResponse | null;
   fetchDashboardStats: () => Promise<void>;
+  user: AuthResponse | null;
+  login: (req: SigninRequest) => Promise<boolean>;
+  register: (req: SignupRequest) => Promise<boolean>;
+  logout: () => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -69,6 +78,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [stats, setStats] = useState<StatsResponse | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [user, setUser] = useState<AuthResponse | null>(() => {
+    const saved = localStorage.getItem('user');
+    return saved ? JSON.parse(saved) : null;
+  });
 
   // Apply dark mode class
   useEffect(() => {
@@ -173,6 +186,45 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const isComparing = (sno: number) => compareList.some(c => c.sno === sno);
 
+  const login = async (req: SigninRequest) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const res = await signin(req);
+      setUser(res.data);
+      localStorage.setItem('user', JSON.stringify(res.data));
+      return true;
+    } catch (err: any) {
+      console.error(err);
+      setError(err.response?.data?.error || 'Invalid credentials or connection error');
+      return false;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const register = async (req: SignupRequest) => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      const res = await signup(req);
+      setUser(res.data);
+      localStorage.setItem('user', JSON.stringify(res.data));
+      return true;
+    } catch (err: any) {
+      console.error(err);
+      setError(err.response?.data?.error || 'Failed to sign up. Username or Email may be taken.');
+      return false;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const logout = () => {
+    setUser(null);
+    localStorage.removeItem('user');
+  };
+
   return (
     <AppContext.Provider
       value={{
@@ -196,6 +248,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         error,
         stats,
         fetchDashboardStats,
+        user,
+        login,
+        register,
+        logout,
       }}
     >
       {children}
